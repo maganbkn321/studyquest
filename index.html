@@ -16,7 +16,32 @@
 
 <body>
 
-<div class="app-container">
+
+<!-- AUTHENTICATION SCREEN -->
+<section id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">S</div>
+    <h1>StudyQuest</h1>
+    <p class="auth-subtitle">Learn • Play • Compete</p>
+    <div class="auth-tabs">
+      <button id="loginTab" class="auth-tab active" type="button" onclick="setAuthMode('login')">Login</button>
+      <button id="signupTab" class="auth-tab" type="button" onclick="setAuthMode('signup')">Sign Up</button>
+    </div>
+    <form id="authForm">
+      <label id="nameLabel" for="authName" class="auth-field-label hidden">Your Name</label>
+      <input id="authName" class="auth-input hidden" type="text" placeholder="Enter your name" autocomplete="name">
+      <label for="authEmail" class="auth-field-label">Email Address</label>
+      <input id="authEmail" class="auth-input" type="email" placeholder="Enter email address" autocomplete="email" required>
+      <label for="authPassword" class="auth-field-label">Password</label>
+      <input id="authPassword" class="auth-input" type="password" placeholder="At least 6 characters" autocomplete="current-password" minlength="6" required>
+      <button id="authSubmit" class="primary-btn auth-submit" type="submit">Login</button>
+    </form>
+    <p id="authMessage" class="auth-message" role="status"></p>
+    <p class="auth-note">Your progress will be connected to your account.</p>
+  </div>
+</section>
+
+<div class="app-container" id="studyApp" style="display:none">
 
   <!-- HEADER -->
   <header class="topbar">
@@ -365,8 +390,9 @@
 
     <div class="profile-card">
       <div class="profile-avatar">👨‍🎓</div>
-      <h2>Student</h2>
-      <p>StudyQuest Learner</p>
+      <h2 id="profileName">Student</h2>
+      <p id="profileEmail">StudyQuest Learner</p>
+      <button class="secondary-btn full-btn" type="button" onclick="studyQuestSignOut()">Sign Out</button>
 
       <div class="profile-stats">
         <div>
@@ -411,6 +437,8 @@
 
 
 <!-- SCRIPTS: Keep this order -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
 <script src="data.js"></script>
 <script src="questions.js"></script>
 <script src="script.js"></script>
