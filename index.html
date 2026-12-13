@@ -413,6 +413,66 @@
   </section>
 
 
+
+  <!-- ADMIN PANEL -->
+  <section id="adminScreen" class="screen hidden">
+    <div class="page-heading">
+      <button class="back-btn" type="button" onclick="goHome()">← Home</button>
+      <h2>Admin Panel ⚙️</h2>
+      <p>Manage StudyQuest MCQ questions.</p>
+    </div>
+
+    <div class="admin-summary">
+      <div><strong id="adminTotalQuestions">0</strong><span>Total Questions</span></div>
+      <div><strong id="adminPublishedQuestions">0</strong><span>Published</span></div>
+    </div>
+
+    <div class="admin-card">
+      <h3 id="adminFormTitle">➕ Add New Question</h3>
+      <form id="adminQuestionForm">
+        <label for="adminSubject">Subject</label>
+        <select id="adminSubject" required><option value="">Loading subjects...</option></select>
+
+        <label for="adminTopic">Topic</label>
+        <input id="adminTopic" type="text" placeholder="e.g. पर्यायवाची शब्द" required>
+
+        <label for="adminQuestion">Question</label>
+        <textarea id="adminQuestion" rows="3" placeholder="Write the question..." required></textarea>
+
+        <label>Four Options</label>
+        <input id="adminOption0" type="text" placeholder="Option A" required>
+        <input id="adminOption1" type="text" placeholder="Option B" required>
+        <input id="adminOption2" type="text" placeholder="Option C" required>
+        <input id="adminOption3" type="text" placeholder="Option D" required>
+
+        <label for="adminCorrect">Correct Answer</label>
+        <select id="adminCorrect" required>
+          <option value="0">A</option><option value="1">B</option>
+          <option value="2">C</option><option value="3">D</option>
+        </select>
+
+        <label for="adminExplanation">Explanation (optional)</label>
+        <textarea id="adminExplanation" rows="2" placeholder="Short explanation..."></textarea>
+
+        <label for="adminDifficulty">Difficulty</label>
+        <select id="adminDifficulty">
+          <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+        </select>
+
+        <label class="admin-publish"><input id="adminPublish" type="checkbox"> Publish this question</label>
+        <p id="adminMessage" class="admin-message" role="status"></p>
+        <button id="adminSaveButton" class="primary-btn full-btn" type="submit">Save Question</button>
+        <button id="adminCancelEdit" class="secondary-btn full-btn" type="button" onclick="resetAdminForm()" style="display:none">Cancel Edit</button>
+      </form>
+    </div>
+
+    <div class="admin-list-heading">
+      <h3>Question Library</h3>
+      <button class="secondary-btn" type="button" onclick="loadAdminQuestions()">↻ Refresh</button>
+    </div>
+    <div id="adminQuestionList" class="admin-question-list">Loading questions...</div>
+  </section>
+
   <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
 
@@ -431,6 +491,11 @@
       <small>Profile</small>
     </button>
 
+    <button class="nav-item admin-nav-item" type="button" onclick="showAdminPanel()">
+      <span>🛠️</span>
+      <small>Admin</small>
+    </button>
+
   </nav>
 
 </div>
@@ -442,6 +507,7 @@
 <script src="data.js"></script>
 <script src="questions.js"></script>
 <script src="script.js"></script>
+<script src="admin.js"></script>
 
 <!-- StudyQuest GitHub write-access verification -->
 </body>
