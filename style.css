@@ -767,6 +767,47 @@ button:disabled {
   color: var(--muted);
 }
 
+/* ---------- TEST HISTORY ---------- */
+
+.test-history-list {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 100px;
+}
+
+.history-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 15px;
+}
+
+.history-top,
+.history-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.history-top strong {
+  font-size: 14px;
+}
+
+.history-top span,
+.history-details {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.history-score {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 10px 0;
+  color: var(--primary-light);
+}
+
 /* ---------- BOTTOM NAVIGATION ---------- */
 
 .bottom-nav {
