@@ -14,6 +14,7 @@ const App = {
   currentSubject: null,
   currentTopic: null,
   questions: [],
+  remoteQuestions: [],
   currentIndex: 0,
   answers: {},
   timer: null,
@@ -265,7 +266,64 @@ function selectSubject(subjectId) {
 
 /* ---------- TOPIC SELECTION ---------- */
 
-function showTopics() {
+async function loadPublishedQuestions() {
+  try {
+    const [{ data: subjects, error: subjectError }, { data: rows, error: questionError }] = await Promise.all([
+      supabaseClient.from("subjects").select("id,slug").eq("is_active", true),
+      supabaseClient.from("questions")
+        .select("id,subject_id,topic,question,options,correct_index,explanation,difficulty")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false })
+    ]);
+
+    if (subjectError) throw subjectError;
+    if (questionError) throw questionError;
+
+    const subjectKeys = {
+      hindi: "hindi",
+      english: "english",
+      reasoning: "reasoning",
+      maths: "mathematics",
+      mathematics: "mathematics",
+      gk: "general_knowledge",
+      general_knowledge: "general_knowledge",
+      "rajasthan-gk": "rajasthan_gk",
+      rajasthan_gk: "rajasthan_gk",
+      science: "science",
+      computer: "computer"
+    };
+
+    const slugById = new Map((subjects || []).map(s => [Number(s.id), s.slug]));
+    App.remoteQuestions = (rows || []).map(q => {
+      const slug = slugById.get(Number(q.subject_id));
+      const subjectKey = subjectKeys[slug];
+      if (!subjectKey || !Array.isArray(q.options) || q.options.length !== 4) return null;
+
+      return {
+        id: "db-" + q.id,
+        subject: subjectKey,
+        topic: q.topic,
+        question: q.question,
+        options: q.options,
+        answer: Number(q.correct_index),
+        explanation: q.explanation || "",
+        difficulty: q.difficulty || "medium"
+      };
+    }).filter(Boolean);
+
+    console.log("Published questions loaded:", App.remoteQuestions.length);
+    return true;
+  } catch (error) {
+    console.error("Published questions could not load:", error);
+    return false;
+  }
+}
+
+function getAllQuestions() {
+  return [...QUESTIONS, ...(App.remoteQuestions || [])];
+}
+
+async function showTopics() {
   if (!App.currentSubject) {
     showSubjects();
     return;
@@ -278,40 +336,38 @@ function showTopics() {
   if (!container) return;
 
   setText("selectedSubjectName", subject.name);
+  container.innerHTML = "<p>Loading topics and questions...</p>";
+
+  await loadPublishedQuestions();
+
   container.innerHTML = "";
+  const subjectQuestions = getAllQuestions().filter(q => q.subject === App.currentSubject);
+  const topicNames = [...new Set([
+    ...subject.topics,
+    ...subjectQuestions.map(q => q.topic).filter(Boolean)
+  ])];
 
   // ALL TOPICS PRACTICE OPTION
-  const allQuestions = QUESTIONS.filter(
-    q => q.subject === App.currentSubject
-  );
-
-  if (allQuestions.length > 0) {
+  if (subjectQuestions.length > 0) {
     const allButton = document.createElement("button");
 
     allButton.innerHTML = `
       <span>
         <strong>📚 सभी Topics से अभ्यास</strong>
         <br>
-        <small>${allQuestions.length} Questions Available</small>
+        <small>${subjectQuestions.length} Questions Available</small>
       </span>
       <span>→</span>
     `;
 
-    allButton.addEventListener("click", () => {
-      selectTopic("all");
-    });
-
+    allButton.addEventListener("click", () => selectTopic("all"));
     container.appendChild(allButton);
   }
 
-  // INDIVIDUAL TOPICS
-  subject.topics.forEach(topic => {
+  // LOCAL + DATABASE TOPICS
+  topicNames.forEach(topic => {
     const button = document.createElement("button");
-
-    const available = QUESTIONS.filter(q =>
-      q.subject === App.currentSubject &&
-      q.topic === topic
-    ).length;
+    const available = subjectQuestions.filter(q => q.topic === topic).length;
 
     button.innerHTML = `
       <span>
@@ -365,7 +421,7 @@ function selectTopic(topic) {
 /* ---------- QUESTION FILTERING ---------- */
 
 function getAvailableQuestions() {
-  return QUESTIONS.filter(question => {
+  return getAllQuestions().filter(question => {
     const sameSubject = question.subject === App.currentSubject;
 
     if (App.currentTopic === "all") {
