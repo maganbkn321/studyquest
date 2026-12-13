@@ -760,13 +760,16 @@ async function submitTest(autoSubmit = false) {
 
 async function saveTestAttempt(result) {
   const status = document.getElementById("resultSaveStatus");
-  if (status) status.textContent = "Saving result...";
+  if (status) status.textContent = "Saving result to your account...";
 
   try {
-    if (!studyQuestUser?.id) throw new Error("User is not logged in.");
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    const user = userData?.user;
+    if (!user?.id) throw new Error("Login session not found. Please log in again.");
 
     const { error } = await supabaseClient.from("test_attempts").insert({
-      user_id: studyQuestUser.id,
+      user_id: user.id,
       total_questions: result.total,
       correct_answers: result.correct,
       wrong_answers: result.wrong,
@@ -774,11 +777,11 @@ async function saveTestAttempt(result) {
     });
 
     if (error) throw error;
-    if (status) status.textContent = "☁️ Result saved to your account";
+    if (status) status.textContent = "☁️ Result saved to your account!";
     return true;
   } catch (error) {
-    console.error("Test result could not be saved:", error);
-    if (status) status.textContent = "⚠️ Result could not sync. Your local result is safe."; 
+    console.error("Test result save error:", error);
+    if (status) status.textContent = "⚠️ Save failed: " + (error.message || "Please try again.");
     return false;
   }
 }
@@ -845,12 +848,15 @@ async function loadTestHistory() {
   container.innerHTML = '<p class="muted">Loading your test history...</p>';
 
   try {
-    if (!studyQuestUser?.id) throw new Error("Please log in to view test history.");
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    const user = userData?.user;
+    if (!user?.id) throw new Error("Login session not found. Please log in again.");
 
     const { data, error } = await supabaseClient
       .from("test_attempts")
       .select("id,total_questions,correct_answers,wrong_answers,score,completed_at")
-      .eq("user_id", studyQuestUser.id)
+      .eq("user_id", user.id)
       .order("completed_at", { ascending: false })
       .limit(20);
 
@@ -886,7 +892,7 @@ async function loadTestHistory() {
     }).join("");
   } catch (error) {
     console.error("Test history loading error:", error);
-    container.innerHTML = '<p class="muted">Test History load नहीं हो सकी। Refresh करके फिर कोशिश करें।</p>';
+    container.innerHTML = '<p class="muted">History error: ' + escapeHTML(error.message || "Please refresh.") + '</p>';
   }
 }
 
