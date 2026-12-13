@@ -88,7 +88,8 @@ const SCREEN_IDS = [
   "settingsScreen",
   "quizScreen",
   "resultScreen",
-  "profileScreen"
+  "profileScreen",
+  "adminScreen"
 ];
 
 function showScreen(screenId) {
