@@ -139,6 +139,10 @@ function updateNavigation(screenId) {
   if (screenId === "profileScreen") {
     navItems[2]?.classList.add("active");
   }
+
+  if (screenId === "adminScreen") {
+    document.querySelector(".admin-nav-item")?.classList.add("active");
+  }
 }
 
 /* ---------- HOME ---------- */
