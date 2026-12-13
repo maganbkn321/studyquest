@@ -833,9 +833,61 @@ function restartTest() {
 
 /* ---------- PROFILE ---------- */
 
-function showProfile() {
+async function showProfile() {
   updateDashboard();
   showScreen("profileScreen");
+  await loadTestHistory();
+}
+
+async function loadTestHistory() {
+  const container = document.getElementById("testHistoryList");
+  if (!container) return;
+  container.innerHTML = '<p class="muted">Loading your test history...</p>';
+
+  try {
+    if (!studyQuestUser?.id) throw new Error("Please log in to view test history.");
+
+    const { data, error } = await supabaseClient
+      .from("test_attempts")
+      .select("id,total_questions,correct_answers,wrong_answers,score,completed_at")
+      .eq("user_id", studyQuestUser.id)
+      .order("completed_at", { ascending: false })
+      .limit(20);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      container.innerHTML = '<p class="muted">अभी कोई Test History नहीं है। अपना पहला Test दें!</p>';
+      return;
+    }
+
+    container.innerHTML = data.map(attempt => {
+      const date = attempt.completed_at
+        ? new Date(attempt.completed_at).toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short"
+          })
+        : "Date unavailable";
+
+      return `
+        <div class="history-item">
+          <div class="history-top">
+            <strong>📝 Practice Test</strong>
+            <span>${escapeHTML(date)}</span>
+          </div>
+          <div class="history-score">${escapeHTML(attempt.score ?? 0)} Marks</div>
+          <div class="history-details">
+            <span>✅ ${Number(attempt.correct_answers || 0)} Correct</span>
+            <span>❌ ${Number(attempt.wrong_answers || 0)} Wrong</span>
+            <span>📋 ${Number(attempt.total_questions || 0)} Total</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } catch (error) {
+    console.error("Test history loading error:", error);
+    container.innerHTML = '<p class="muted">Test History load नहीं हो सकी। Refresh करके फिर कोशिश करें।</p>';
+  }
 }
 
 /* ---------- SAFE HTML ---------- */
