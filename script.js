@@ -21,7 +21,8 @@ const App = {
   timeLeft: 0,
   duration: 0,
   negativeMarking: 0,
-  lastResult: null
+  lastResult: null,
+  isSubmitting: false
 };
 
 /* ---------- LOCAL STORAGE ---------- */
@@ -485,6 +486,7 @@ function beginTest() {
   App.duration = minutes * 60;
   App.timeLeft = App.duration;
   App.lastResult = null;
+  App.isSubmitting = false;
 
   startTimer();
   renderQuestion();
@@ -697,13 +699,15 @@ function confirmExit() {
 
 /* ---------- SUBMIT TEST ---------- */
 
-function submitTest(autoSubmit = false) {
-  if (App.questions.length === 0) return;
+async function submitTest(autoSubmit = false) {
+  if (App.questions.length === 0 || App.isSubmitting) return;
 
   if (!autoSubmit) {
     const confirmed = confirm("क्या आप अपना Test Submit करना चाहते हैं?");
     if (!confirmed) return;
   }
+
+  App.isSubmitting = true;
 
   if (App.timer) {
     clearInterval(App.timer);
@@ -741,6 +745,8 @@ function submitTest(autoSubmit = false) {
     earnedXP
   };
 
+  await saveTestAttempt(App.lastResult);
+
   userData.xp += earnedXP;
   userData.tests++;
   userData.totalCorrect += correct;
@@ -750,6 +756,31 @@ function submitTest(autoSubmit = false) {
 
   displayResult(App.lastResult);
   showScreen("resultScreen");
+}
+
+async function saveTestAttempt(result) {
+  const status = document.getElementById("resultSaveStatus");
+  if (status) status.textContent = "Saving result...";
+
+  try {
+    if (!studyQuestUser?.id) throw new Error("User is not logged in.");
+
+    const { error } = await supabaseClient.from("test_attempts").insert({
+      user_id: studyQuestUser.id,
+      total_questions: result.total,
+      correct_answers: result.correct,
+      wrong_answers: result.wrong,
+      score: result.score
+    });
+
+    if (error) throw error;
+    if (status) status.textContent = "☁️ Result saved to your account";
+    return true;
+  } catch (error) {
+    console.error("Test result could not be saved:", error);
+    if (status) status.textContent = "⚠️ Result could not sync. Your local result is safe."; 
+    return false;
+  }
 }
 
 /* ---------- STREAK SYSTEM ---------- */
