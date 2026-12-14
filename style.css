@@ -1045,3 +1045,7 @@ body[data-role="admin"] .admin-nav-item { display: flex; }
 .rank-period-btn { padding:9px 13px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:12px; font-weight:700; }
 .rank-period-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
 .refresh-leaderboard { margin-top:0; }
+
+.leaderboard-controls .rank-period-btn { background:#25213f; color:#f5f3ff; border:1px solid #6556a5; }
+.leaderboard-controls .rank-period-btn.active { background:#7656e8; color:#fff; border-color:#9a83ff; }
+.leaderboard-controls .refresh-leaderboard { background:#25213f; color:#f5f3ff; border:1px solid #6556a5; padding:9px 13px; border-radius:10px; }
