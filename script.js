@@ -948,9 +948,25 @@ document.addEventListener("DOMContentLoaded", initializeStudyQuest);
 
 
 /* ---------- LEADERBOARD ---------- */
+let currentLeaderboardPeriod = "all_time";
+
 async function showLeaderboard() {
+  currentLeaderboardPeriod = "all_time";
   showScreen("leaderboardScreen");
+  updateLeaderboardTabs();
   await loadLeaderboard();
+}
+
+function changeLeaderboardPeriod(period) {
+  if (period !== "weekly" && period !== "all_time") return;
+  currentLeaderboardPeriod = period;
+  updateLeaderboardTabs();
+  loadLeaderboard();
+}
+
+function updateLeaderboardTabs() {
+  document.getElementById("weeklyRankTab")?.classList.toggle("active", currentLeaderboardPeriod === "weekly");
+  document.getElementById("allTimeRankTab")?.classList.toggle("active", currentLeaderboardPeriod === "all_time");
 }
 
 async function loadLeaderboard() {
@@ -964,25 +980,19 @@ async function loadLeaderboard() {
     const user = authData?.user;
     if (!user?.id) throw new Error("Please log in to view the leaderboard.");
 
-    const { data: profile } = await supabaseClient
-      .from("profiles")
-      .select("username")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile } = await supabaseClient.from("profiles").select("username").eq("id", user.id).maybeSingle();
     const myUsername = profile?.username || user.user_metadata?.username || user.email?.split("@")[0];
-
-    const { data, error } = await supabaseClient.rpc("get_leaderboard");
+    const { data, error } = await supabaseClient.rpc("get_leaderboard", { p_period: currentLeaderboardPeriod });
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      container.innerHTML = '<p class="muted">अभी कोई Test Result उपलब्ध नहीं है। पहला Test देकर शुरुआत करें!</p>';
+      container.innerHTML = '<p class="muted">इस अवधि में अभी कोई Test Result नहीं है। Test देकर शुरुआत करें!</p>';
       return;
     }
 
     const isCurrentUser = row => String(row.username || "").toLowerCase() === String(myUsername || "").toLowerCase();
     const podiumRows = data.filter(row => Number(row.rank) <= 3);
     const otherRows = data.filter(row => Number(row.rank) > 3);
-
     const podium = podiumRows.map(row => {
       const rank = Number(row.rank);
       const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : "🥉";
@@ -994,7 +1004,6 @@ async function loadLeaderboard() {
         <small>${row.tests_completed} Tests</small>
       </div>`;
     }).join("");
-
     const ranking = otherRows.map(row => {
       const isMe = isCurrentUser(row);
       return `<div class="leaderboard-item ${isMe ? "leaderboard-me" : ""}">
@@ -1003,9 +1012,7 @@ async function loadLeaderboard() {
         <div class="leaderboard-score">${Number(row.total_score).toFixed(2)}<small>Marks</small></div>
       </div>`;
     }).join("");
-
-    container.innerHTML = `<div class="leaderboard-podium">${podium}</div>
-      ${otherRows.length ? '<h3 class="leaderboard-subtitle">All Rankings</h3>' + ranking : ''}`;
+    container.innerHTML = `<div class="leaderboard-podium">${podium}</div>${otherRows.length ? '<h3 class="leaderboard-subtitle">All Rankings</h3>' + ranking : ''}`;
   } catch (error) {
     console.error("Leaderboard loading error:", error);
     container.innerHTML = '<p class="leaderboard-error">Leaderboard load nahi hua: ' + escapeHTML(error.message || "Unknown error") + '</p>';
