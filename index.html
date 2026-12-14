@@ -422,6 +422,17 @@
 
   </section>
 
+  <!-- LEADERBOARD SCREEN -->
+  <section id="leaderboardScreen" class="screen hidden">
+    <div class="page-heading">
+      <button class="back-btn" type="button" onclick="goHome()">← Home</button>
+      <h2>🏆 Leaderboard</h2>
+      <p>Top learners ranked by total test marks.</p>
+    </div>
+    <div id="leaderboardList" class="leaderboard-list">
+      <p class="muted">Loading leaderboard...</p>
+    </div>
+  </section>
 
 
   <!-- ADMIN PANEL -->
@@ -499,6 +510,11 @@
     <button class="nav-item" onclick="showProfile()">
       <span>👤</span>
       <small>Profile</small>
+    </button>
+
+    <button class="nav-item" type="button" onclick="showLeaderboard()">
+      <span>🏆</span>
+      <small>Ranks</small>
     </button>
 
     <button class="nav-item admin-nav-item" type="button" onclick="showAdminPanel()">
