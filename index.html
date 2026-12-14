@@ -291,11 +291,24 @@
       <div id="quizProgress" class="progress-fill"></div>
     </div>
 
+    <div class="question-palette-wrap">
+      <div class="question-palette-heading">
+        <strong>Question Navigator</strong>
+        <small>किसी भी प्रश्न पर जाएँ</small>
+      </div>
+      <div id="questionPalette" class="question-palette"></div>
+      <div class="palette-legend">
+        <span><i class="palette-dot answered"></i> हल किया</span>
+        <span><i class="palette-dot review"></i> Review</span>
+        <span><i class="palette-dot"></i> बाकी</span>
+      </div>
+    </div>
+
     <div class="question-card">
 
       <div class="question-meta">
         <span id="quizSubject">Subject</span>
-        <span>MCQ</span>
+        <button id="reviewQuestionBtn" class="review-question-btn" type="button" onclick="toggleReviewQuestion()">☆ Mark for Review</button>
       </div>
 
       <h2 id="questionText">Question will appear here.</h2>
