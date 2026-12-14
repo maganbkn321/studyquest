@@ -428,7 +428,11 @@
       <button class="back-btn" type="button" onclick="goHome()">← Home</button>
       <h2>🏆 Leaderboard</h2>
       <p>Top learners ranked by total test marks.</p>
-      <button class="refresh-leaderboard" type="button" onclick="loadLeaderboard()">↻ Refresh</button>
+      <div class="leaderboard-controls">
+        <button id="weeklyRankTab" class="rank-period-btn" type="button" onclick="changeLeaderboardPeriod('weekly')">This Week</button>
+        <button id="allTimeRankTab" class="rank-period-btn active" type="button" onclick="changeLeaderboardPeriod('all_time')">All Time</button>
+        <button class="refresh-leaderboard" type="button" onclick="loadLeaderboard()">↻ Refresh</button>
+      </div>
     </div>
     <div id="leaderboardList" class="leaderboard-list">
       <p class="muted">Loading leaderboard...</p>
