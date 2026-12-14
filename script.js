@@ -91,6 +91,7 @@ const SCREEN_IDS = [
   "quizScreen",
   "resultScreen",
   "profileScreen",
+  "leaderboardScreen",
   "adminScreen"
 ];
 
@@ -140,6 +141,10 @@ function updateNavigation(screenId) {
 
   if (screenId === "profileScreen") {
     navItems[2]?.classList.add("active");
+  }
+
+  if (screenId === "leaderboardScreen") {
+    document.querySelectorAll(".nav-item")[3]?.classList.add("active");
   }
 
   if (screenId === "adminScreen") {
@@ -940,3 +945,43 @@ document.addEventListener("DOMContentLoaded", initializeStudyQuest);
 /* ==================================================
    STUDYQUEST APPLICATION ENGINE READY
 ================================================== */
+
+
+/* ---------- LEADERBOARD ---------- */
+async function showLeaderboard() {
+  showScreen("leaderboardScreen");
+  await loadLeaderboard();
+}
+
+async function loadLeaderboard() {
+  const container = document.getElementById("leaderboardList");
+  if (!container) return;
+  container.innerHTML = '<p class="muted">Loading leaderboard...</p>';
+
+  try {
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    if (!userData?.user?.id) throw new Error("Please log in to view the leaderboard.");
+
+    const { data, error } = await supabaseClient.rpc("get_leaderboard");
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      container.innerHTML = '<p class="muted">अभी कोई Test Result उपलब्ध नहीं है। पहला Test देकर शुरुआत करें!</p>';
+      return;
+    }
+
+    container.innerHTML = data.map(row => {
+      const rankIcon = Number(row.rank) === 1 ? "🥇" : Number(row.rank) === 2 ? "🥈" : Number(row.rank) === 3 ? "🥉" : "#" + row.rank;
+      const isMe = row.username === (userData.user.user_metadata?.username || userData.user.email?.split("@")[0]);
+      return `<div class="leaderboard-item ${isMe ? "leaderboard-me" : ""}">
+        <div class="leaderboard-rank">${rankIcon}</div>
+        <div class="leaderboard-user"><strong>${escapeHTML(row.username || "Student")}${isMe ? " (You)" : ""}</strong><small>${row.tests_completed} Tests · ${row.total_correct} Correct</small></div>
+        <div class="leaderboard-score">${Number(row.total_score).toFixed(2)}<small>Marks</small></div>
+      </div>`;
+    }).join("");
+  } catch (error) {
+    console.error("Leaderboard loading error:", error);
+    container.innerHTML = '<p class="leaderboard-error">Leaderboard load nahi hua: ' + escapeHTML(error.message || "Unknown error") + '</p>';
+  }
+}
