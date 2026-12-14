@@ -17,6 +17,7 @@ const App = {
   remoteQuestions: [],
   currentIndex: 0,
   answers: {},
+  markedForReview: [],
   timer: null,
   timeLeft: 0,
   duration: 0,
@@ -487,6 +488,7 @@ function beginTest() {
 
   App.currentIndex = 0;
   App.answers = {};
+  App.markedForReview = [];
 
   App.duration = minutes * 60;
   App.timeLeft = App.duration;
@@ -625,6 +627,55 @@ function renderQuestion() {
         ? "Finish →"
         : "Next →";
   }
+
+  const reviewButton = document.getElementById("reviewQuestionBtn");
+  if (reviewButton) {
+    const marked = App.markedForReview.includes(App.currentIndex);
+    reviewButton.textContent = marked ? "★ Marked for Review" : "☆ Mark for Review";
+    reviewButton.classList.toggle("marked", marked);
+  }
+
+  renderQuestionPalette();
+}
+
+function renderQuestionPalette() {
+  const palette = document.getElementById("questionPalette");
+  if (!palette) return;
+
+  palette.innerHTML = "";
+  App.questions.forEach((question, index) => {
+    const button = document.createElement("button");
+    const answered = App.answers[index] !== undefined;
+    const marked = App.markedForReview.includes(index);
+
+    button.type = "button";
+    button.className = "palette-question";
+    if (answered) button.classList.add("answered");
+    if (marked) button.classList.add("review");
+    if (index === App.currentIndex) button.classList.add("current");
+    button.textContent = String(index + 1);
+    button.setAttribute("aria-label", "Question " + (index + 1) +
+      (answered ? ", answered" : ", not answered") +
+      (marked ? ", marked for review" : ""));
+    button.addEventListener("click", () => {
+      App.currentIndex = index;
+      renderQuestion();
+    });
+    palette.appendChild(button);
+  });
+}
+
+function toggleReviewQuestion() {
+  const index = App.currentIndex;
+  const position = App.markedForReview.indexOf(index);
+
+  if (position >= 0) {
+    App.markedForReview.splice(position, 1);
+  } else {
+    App.markedForReview.push(index);
+  }
+
+  renderQuestion();
 }
 
 /* ---------- ANSWER SELECTION ---------- */
@@ -665,6 +716,8 @@ function selectAnswer(index) {
     "answeredCount",
     Object.keys(App.answers).length + " Answered"
   );
+
+  renderQuestionPalette();
 }
 
 /* ---------- QUESTION NAVIGATION ---------- */
