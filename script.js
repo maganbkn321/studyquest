@@ -957,12 +957,12 @@ async function showLeaderboard() {
   await loadLeaderboard();
 }
 
-function changeLeaderboardPeriod(period) {
+window.changeLeaderboardPeriod = function changeLeaderboardPeriod(period) {
   if (period !== "weekly" && period !== "all_time") return;
   currentLeaderboardPeriod = period;
   updateLeaderboardTabs();
   loadLeaderboard();
-}
+};
 
 function updateLeaderboardTabs() {
   document.getElementById("weeklyRankTab")?.classList.toggle("active", currentLeaderboardPeriod === "weekly");
