@@ -959,9 +959,17 @@ async function loadLeaderboard() {
   container.innerHTML = '<p class="muted">Loading leaderboard...</p>';
 
   try {
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-    if (userError) throw userError;
-    if (!userData?.user?.id) throw new Error("Please log in to view the leaderboard.");
+    const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+    if (authError) throw authError;
+    const user = authData?.user;
+    if (!user?.id) throw new Error("Please log in to view the leaderboard.");
+
+    const { data: profile } = await supabaseClient
+      .from("profiles")
+      .select("username")
+      .eq("id", user.id)
+      .maybeSingle();
+    const myUsername = profile?.username || user.user_metadata?.username || user.email?.split("@")[0];
 
     const { data, error } = await supabaseClient.rpc("get_leaderboard");
     if (error) throw error;
@@ -971,15 +979,33 @@ async function loadLeaderboard() {
       return;
     }
 
-    container.innerHTML = data.map(row => {
-      const rankIcon = Number(row.rank) === 1 ? "🥇" : Number(row.rank) === 2 ? "🥈" : Number(row.rank) === 3 ? "🥉" : "#" + row.rank;
-      const isMe = row.username === (userData.user.user_metadata?.username || userData.user.email?.split("@")[0]);
+    const isCurrentUser = row => String(row.username || "").toLowerCase() === String(myUsername || "").toLowerCase();
+    const podiumRows = data.filter(row => Number(row.rank) <= 3);
+    const otherRows = data.filter(row => Number(row.rank) > 3);
+
+    const podium = podiumRows.map(row => {
+      const rank = Number(row.rank);
+      const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : "🥉";
+      const isMe = isCurrentUser(row);
+      return `<div class="podium-card podium-${rank} ${isMe ? "leaderboard-me" : ""}">
+        <div class="podium-medal">${medal}</div>
+        <strong>${escapeHTML(row.username || "Student")}${isMe ? " (You)" : ""}</strong>
+        <div class="podium-marks">${Number(row.total_score).toFixed(2)} <small>Marks</small></div>
+        <small>${row.tests_completed} Tests</small>
+      </div>`;
+    }).join("");
+
+    const ranking = otherRows.map(row => {
+      const isMe = isCurrentUser(row);
       return `<div class="leaderboard-item ${isMe ? "leaderboard-me" : ""}">
-        <div class="leaderboard-rank">${rankIcon}</div>
+        <div class="leaderboard-rank">#${row.rank}</div>
         <div class="leaderboard-user"><strong>${escapeHTML(row.username || "Student")}${isMe ? " (You)" : ""}</strong><small>${row.tests_completed} Tests · ${row.total_correct} Correct</small></div>
         <div class="leaderboard-score">${Number(row.total_score).toFixed(2)}<small>Marks</small></div>
       </div>`;
     }).join("");
+
+    container.innerHTML = `<div class="leaderboard-podium">${podium}</div>
+      ${otherRows.length ? '<h3 class="leaderboard-subtitle">All Rankings</h3>' + ranking : ''}`;
   } catch (error) {
     console.error("Leaderboard loading error:", error);
     container.innerHTML = '<p class="leaderboard-error">Leaderboard load nahi hua: ' + escapeHTML(error.message || "Unknown error") + '</p>';
