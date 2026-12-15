@@ -1126,3 +1126,6 @@ body[data-role="admin"] .admin-nav-item { display: flex; }
 @media (max-width: 360px) {
   .question-palette { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Daily Challenge button states */
+.challenge-btn:disabled { opacity: .65; cursor: not-allowed; background: var(--green); color: #101124; }
