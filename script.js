@@ -465,6 +465,7 @@ function shuffleArray(array) {
 /* ---------- START QUIZ ---------- */
 
 function beginTest() {
+  App.testMode = "practice";
   const available = getAvailableQuestions();
 
   if (available.length === 0) {
