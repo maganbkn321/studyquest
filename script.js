@@ -23,7 +23,8 @@ const App = {
   duration: 0,
   negativeMarking: 0,
   lastResult: null,
-  isSubmitting: false
+  isSubmitting: false,
+  testMode: "practice"
 };
 
 /* ---------- LOCAL STORAGE ---------- */
@@ -180,6 +181,17 @@ function updateDashboard() {
 
   const progress = Math.min((userData.dailyXP / 20) * 100, 100);
   setWidth("goalProgress", progress + "%");
+
+  const challengeDone = localStorage.getItem("studyquest_daily_challenge_date") === today;
+  const challengeButton = document.getElementById("dailyChallengeButton");
+  const challengeStatus = document.getElementById("dailyChallengeStatus");
+  if (challengeDone) {
+    if (challengeButton) { challengeButton.textContent = "Completed ✓"; challengeButton.disabled = true; }
+    if (challengeStatus) challengeStatus.textContent = "आज का Daily Challenge पूरा हो गया! कल फिर आएँ।";
+  } else {
+    if (challengeButton) { challengeButton.textContent = "Start →"; challengeButton.disabled = false; }
+    if (challengeStatus) challengeStatus.textContent = "10 questions • 10 minutes • Earn XP.";
+  }
 
   setText("profileXP", userData.xp);
   setText("profileStreak", userData.streak);
@@ -500,6 +512,44 @@ function beginTest() {
   showScreen("quizScreen");
 }
 
+/* ---------- DAILY CHALLENGE ---------- */
+
+async function startDailyChallenge() {
+  const today = getToday();
+  if (localStorage.getItem("studyquest_daily_challenge_date") === today) {
+    alert("आज का Daily Challenge आप पूरा कर चुके हैं। कल नया Challenge मिलेगा!");
+    updateDashboard();
+    return;
+  }
+
+  const loaded = await loadPublishedQuestions();
+  if (!loaded) {
+    alert("Questions load नहीं हो पाए। Internet जाँचकर फिर कोशिश करें।");
+    return;
+  }
+
+  const available = getAllQuestions();
+  if (available.length < 1) {
+    alert("अभी Daily Challenge के लिए प्रश्न उपलब्ध नहीं हैं।");
+    return;
+  }
+
+  App.testMode = "daily";
+  App.questions = shuffleArray(available).slice(0, Math.min(10, available.length));
+  App.currentIndex = 0;
+  App.answers = {};
+  App.markedForReview = [];
+  App.negativeMarking = 0;
+  App.duration = 10 * 60;
+  App.timeLeft = App.duration;
+  App.lastResult = null;
+  App.isSubmitting = false;
+
+  startTimer();
+  renderQuestion();
+  showScreen("quizScreen");
+}
+
 /* ---------- TIMER ---------- */
 
 function startTimer() {
@@ -805,6 +855,11 @@ async function submitTest(autoSubmit = false) {
 
   await saveTestAttempt(App.lastResult);
 
+  if (App.testMode === "daily") {
+    localStorage.setItem("studyquest_daily_challenge_date", getToday());
+    App.testMode = "practice";
+  }
+
   userData.xp += earnedXP;
   userData.tests++;
   userData.totalCorrect += correct;
@@ -884,6 +939,10 @@ function displayResult(result) {
 /* ---------- RESTART TEST ---------- */
 
 function restartTest() {
+  if (App.testMode === "daily") {
+    goHome();
+    return;
+  }
   if (!App.currentTopic) {
     goHome();
     return;
