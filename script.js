@@ -24,7 +24,8 @@ const App = {
   negativeMarking: 0,
   lastResult: null,
   isSubmitting: false,
-  testMode: "practice"
+  testMode: "practice",
+  friendChallengeCode: null
 };
 
 /* ---------- LOCAL STORAGE ---------- */
@@ -462,7 +463,119 @@ function shuffleArray(array) {
   return result;
 }
 
-/* ---------- START QUIZ ---------- */
+
+/* ---------- FRIENDS CHALLENGE ---------- */
+function showFriendChallenge() {
+  const box = document.getElementById("friendChallengeResults");
+  if (box) box.innerHTML = "";
+  setFriendChallengeStatus("");
+  showScreen("friendChallengeScreen");
+}
+
+function setFriendChallengeStatus(message, isError = false) {
+  const el = document.getElementById("friendChallengeStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "friend-challenge-status" + (isError ? " error" : "");
+}
+
+async function loadFriendChallengeQuestions(ids) {
+  const { data, error } = await supabaseClient.from("questions")
+    .select("id,subject_id,topic,question,options,correct_index,explanation,difficulty")
+    .in("id", ids);
+  if (error) throw error;
+  const ordered = ids.map(id => data.find(q => Number(q.id) === Number(id))).filter(Boolean);
+  if (ordered.length !== ids.length) throw new Error("कुछ सवाल अब उपलब्ध नहीं हैं।");
+  const { data: subjects, error: subjectError } = await supabaseClient.from("subjects").select("id,slug").eq("is_active", true);
+  if (subjectError) throw subjectError;
+  const subjectKeys = {hindi:"hindi",english:"english",reasoning:"reasoning",maths:"mathematics",mathematics:"mathematics",gk:"general_knowledge",general_knowledge:"general_knowledge","rajasthan-gk":"rajasthan_gk",rajasthan_gk:"rajasthan_gk",science:"science",computer:"computer"};
+  const slugs = new Map(subjects.map(s => [Number(s.id),s.slug]));
+  return ordered.map(q => ({
+    id:"db-"+q.id, subject:subjectKeys[slugs.get(Number(q.subject_id))] || "general_knowledge",
+    topic:q.topic, question:q.question, options:q.options, answer:Number(q.correct_index),
+    explanation:q.explanation || "", difficulty:q.difficulty || "medium"
+  }));
+}
+
+async function startFriendChallenge(code, ids) {
+  const questions = await loadFriendChallengeQuestions(ids);
+  App.testMode = "friend";
+  App.friendChallengeCode = code;
+  App.questions = questions;
+  App.currentIndex = 0;
+  App.answers = {};
+  App.markedForReview = [];
+  App.negativeMarking = 0;
+  App.duration = Math.max(5, questions.length) * 60;
+  App.timeLeft = App.duration;
+  App.lastResult = null;
+  App.isSubmitting = false;
+  setFriendChallengeStatus("Challenge " + code + " शुरू हो रहा है...");
+  startTimer();
+  renderQuestion();
+  showScreen("quizScreen");
+}
+
+async function createFriendChallenge() {
+  const button = document.getElementById("createFriendChallengeBtn");
+  const count = Number(document.getElementById("friendQuestionCount").value);
+  button.disabled = true;
+  setFriendChallengeStatus("Challenge बनाया जा रहा है...");
+  try {
+    const { data, error } = await supabaseClient.rpc("create_friend_challenge", {p_question_count:count});
+    if (error) throw error;
+    const codeBox = document.getElementById("createdFriendCode");
+    codeBox.textContent = "आपका Challenge Code: " + data.code + " — दोस्त को भेजें";
+    codeBox.classList.remove("hidden");
+    const ids = data.question_ids;
+    const start = document.createElement("button");
+    start.className = "primary-btn full-btn";
+    start.textContent = "Start My Challenge";
+    start.onclick = () => startFriendChallenge(data.code, ids).catch(e => setFriendChallengeStatus(e.message,true));
+    codeBox.appendChild(document.createElement("br"));
+    codeBox.appendChild(start);
+    setFriendChallengeStatus("Code तैयार है! दोस्त के join करने के बाद test शुरू करें।");
+  } catch (error) {
+    setFriendChallengeStatus(error.message || "Challenge नहीं बन पाया।", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function joinFriendChallenge() {
+  const code = document.getElementById("joinFriendCode").value.trim().toUpperCase();
+  if (!/^[A-F0-9]{6}$/.test(code)) {
+    setFriendChallengeStatus("कृपया 6 अक्षर का सही code डालें।", true);
+    return;
+  }
+  setFriendChallengeStatus("Challenge खोज रहे हैं...");
+  try {
+    const { data, error } = await supabaseClient.rpc("join_friend_challenge", {p_code:code});
+    if (error) throw error;
+    await startFriendChallenge(data.code, data.question_ids);
+  } catch (error) {
+    setFriendChallengeStatus(error.message || "Join नहीं हो पाया।", true);
+  }
+}
+
+async function loadFriendChallengeResults(code) {
+  const { data, error } = await supabaseClient.rpc("get_friend_challenge_results", {p_code:code});
+  if (error) throw error;
+  const box = document.getElementById("friendChallengeResults");
+  box.innerHTML = "<h3>Challenge " + code + " — Scoreboard</h3>";
+  (data.results || []).forEach((player,index) => {
+    const row = document.createElement("div");
+    row.className = "friend-result-row";
+    const name = document.createElement("strong");
+    name.textContent = (index+1) + ". " + player.username;
+    const score = document.createElement("span");
+    score.textContent = player.submitted ? player.score + " / " + player.total : "अभी खेला नहीं";
+    row.append(name,score);
+    box.appendChild(row);
+  });
+}
+
+
 
 function beginTest() {
   App.testMode = "practice";
@@ -854,9 +967,9 @@ async function submitTest(autoSubmit = false) {
     earnedXP
   };
 
-  await saveTestAttempt(App.lastResult);
+  if (App.testMode === "friend") {\n    try {\n      const { data: submitted, error } = await supabaseClient.rpc("submit_friend_challenge", {p_code:App.friendChallengeCode, p_answers:App.answers});\n      if (error) throw error;\n      App.lastResult = {...App.lastResult, ...submitted, accuracy:Number(((submitted.correct/submitted.total)*100).toFixed(1)), earnedXP:0};\n    } catch (error) {\n      App.isSubmitting = false;\n      alert("Challenge result save नहीं हुआ: " + error.message);\n      return;\n    }\n  } else {\n    await saveTestAttempt(App.lastResult);\n  }
 
-  if (App.testMode === "daily") {
+  const wasFriendChallenge = App.testMode === "friend";\n  if (App.testMode === "daily") {
     localStorage.setItem("studyquest_daily_challenge_date", getToday());
     App.testMode = "practice";
   }
@@ -926,7 +1039,7 @@ function updateStreak(earnedXP) {
 
 /* ---------- RESULT DISPLAY ---------- */
 
-function displayResult(result) {
+function displayResult(result) {\n  const resultStatus = document.getElementById("resultSaveStatus");\n  if (resultStatus && App.friendChallengeCode && App.testMode === "friend") resultStatus.textContent = "Friends Challenge result saved!";\n  else if (resultStatus) resultStatus.textContent = "";
   setText("finalScore", result.score);
   setText("correctCount", result.correct);
   setText("wrongCount", result.wrong);
@@ -939,7 +1052,7 @@ function displayResult(result) {
 
 /* ---------- RESTART TEST ---------- */
 
-function restartTest() {
+function restartTest() {\n  if (App.friendChallengeCode) { App.friendChallengeCode = null; }
   if (App.testMode === "daily") {
     goHome();
     return;
