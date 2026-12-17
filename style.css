@@ -1144,3 +1144,10 @@ body[data-role="admin"] .admin-nav-item { display: flex; }
 .friend-challenge-results h3 { margin-bottom:10px; }
 .friend-result-row { display:flex; justify-content:space-between; gap:10px; padding:13px; margin:8px 0; border-radius:12px; background:var(--card); border:1px solid var(--border); font-size:13px; }
 .friend-result-row span { color:var(--primary-light); font-weight:800; }
+
+.friend-code-title { font-size:12px; font-weight:600; margin-bottom:5px; }
+.friend-code-value { font-size:28px; letter-spacing:5px; font-weight:900; margin:5px 0 14px; }
+.friend-share-actions { display:flex; flex-wrap:wrap; gap:9px; margin:12px 0; }
+.friend-share-actions button,.whatsapp-share-btn { flex:1; min-width:130px; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px 10px; border:0; border-radius:10px; font:inherit; font-size:13px; font-weight:700; text-decoration:none; cursor:pointer; }
+.friend-share-actions .secondary-btn { background:var(--bg-light); color:var(--text); border:1px solid var(--border); }
+.whatsapp-share-btn { background:#168b50; color:white; }
