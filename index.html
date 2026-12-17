@@ -11,7 +11,7 @@
 
   <title>StudyQuest | Learn & Compete</title>
 
-  <link rel="stylesheet" href="style.css?v=daily2">
+  <link rel="stylesheet" href="style.css?v=friend1">
 </head>
 
 <body>
@@ -169,6 +169,17 @@
 
     </div>
 
+
+
+    <!-- FRIENDS CHALLENGE -->
+    <div class="challenge-card friend-challenge-card">
+      <div>
+        <span class="featured-tag">PLAY WITH FRIENDS</span>
+        <h3>Friends Challenge 👥</h3>
+        <p>दोस्त को code भेजें और score compare करें।</p>
+      </div>
+      <button class="challenge-btn" onclick="showFriendChallenge()">Open →</button>
+    </div>
 
     <!-- DAILY CHALLENGE -->
     <div class="challenge-card">
@@ -333,6 +344,35 @@
 
   </section>
 
+
+
+  <!-- FRIEND CHALLENGE SCREEN -->
+  <section id="friendChallengeScreen" class="screen hidden">
+    <div class="page-heading">
+      <button class="back-btn" onclick="goHome()">← Home</button>
+      <h2>Friends Challenge 👥</h2>
+      <p>एक ही सवालों का test देकर score compare करें।</p>
+    </div>
+    <div class="friend-challenge-panel">
+      <h3>नया Challenge बनाएँ</h3>
+      <label for="friendQuestionCount">Questions</label>
+      <select id="friendQuestionCount">
+        <option value="5">5 Questions</option>
+        <option value="10" selected>10 Questions</option>
+        <option value="15">15 Questions</option>
+        <option value="20">20 Questions</option>
+      </select>
+      <button class="primary-btn full-btn" id="createFriendChallengeBtn" onclick="createFriendChallenge()">Create Challenge Code</button>
+      <div id="createdFriendCode" class="friend-code hidden"></div>
+    </div>
+    <div class="friend-challenge-panel">
+      <h3>दोस्त का Code डालें</h3>
+      <input id="joinFriendCode" class="friend-code-input" maxlength="6" placeholder="जैसे A1B2C3" autocomplete="off">
+      <button class="primary-btn full-btn" onclick="joinFriendChallenge()">Join Challenge</button>
+    </div>
+    <div id="friendChallengeStatus" class="friend-challenge-status" aria-live="polite"></div>
+    <div id="friendChallengeResults" class="friend-challenge-results"></div>
+  </section>
 
   <!-- RESULT SCREEN -->
   <section id="resultScreen" class="screen hidden">
@@ -548,7 +588,7 @@
 <script src="auth.js"></script>
 <script src="data.js"></script>
 <script src="questions.js"></script>
-<script src="script.js?v=daily2"></script>
+<script src="script.js?v=friend1"></script>
 <script src="admin.js"></script>
 
 <!-- StudyQuest GitHub write-access verification -->
