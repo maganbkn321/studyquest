@@ -967,7 +967,7 @@ async function submitTest(autoSubmit = false) {
     earnedXP
   };
 
-  if (App.testMode === "friend") {\n    try {\n      const { data: submitted, error } = await supabaseClient.rpc("submit_friend_challenge", {p_code:App.friendChallengeCode, p_answers:App.answers});\n      if (error) throw error;\n      App.lastResult = {...App.lastResult, ...submitted, accuracy:Number(((submitted.correct/submitted.total)*100).toFixed(1)), earnedXP:0};\n    } catch (error) {\n      App.isSubmitting = false;\n      alert("Challenge result save नहीं हुआ: " + error.message);\n      return;\n    }\n  } else {\n    await saveTestAttempt(App.lastResult);\n  }
+  if (App.testMode === "friend") {\n    try {\n      const { data: submitted, error } = await supabaseClient.rpc("submit_friend_challenge", {p_code:App.friendChallengeCode, p_answers:Object.fromEntries(Object.entries(App.answers).map(([index,value]) => [String(Number(index)+1), value]))});\n      if (error) throw error;\n      App.lastResult = {...App.lastResult, ...submitted, accuracy:Number(((submitted.correct/submitted.total)*100).toFixed(1)), earnedXP:0};\n    } catch (error) {\n      App.isSubmitting = false;\n      alert("Challenge result save नहीं हुआ: " + error.message);\n      return;\n    }\n  } else {\n    await saveTestAttempt(App.lastResult);\n  }
 
   const wasFriendChallenge = App.testMode === "friend";\n  if (App.testMode === "daily") {
     localStorage.setItem("studyquest_daily_challenge_date", getToday());
