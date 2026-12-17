@@ -525,14 +525,55 @@ async function createFriendChallenge() {
     const { data, error } = await supabaseClient.rpc("create_friend_challenge", {p_question_count:count});
     if (error) throw error;
     const codeBox = document.getElementById("createdFriendCode");
-    codeBox.textContent = "आपका Challenge Code: " + data.code + " — दोस्त को भेजें";
+    codeBox.innerHTML = "";
     codeBox.classList.remove("hidden");
+
+    const codeTitle = document.createElement("div");
+    codeTitle.textContent = "आपका Challenge Code";
+    codeTitle.className = "friend-code-title";
+    const codeValue = document.createElement("div");
+    codeValue.textContent = data.code;
+    codeValue.className = "friend-code-value";
+    codeBox.append(codeTitle, codeValue);
+
+    const inviteText = "StudyQuest पर मेरे साथ Friends Challenge खेलो! 😎\n\nवेबसाइट खोलो: https://maganbkn321.github.io/studyquest/\nFriends Challenge → Join Challenge में यह code डालो: " + data.code + "\n\nचलो देखते हैं किसका score ज्यादा आता है! 🏆";
+    const shareRow = document.createElement("div");
+    shareRow.className = "friend-share-actions";
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "secondary-btn";
+    copyButton.textContent = "📋 Copy Invite";
+    copyButton.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(inviteText);
+        copyButton.textContent = "✓ Copied!";
+      } catch (copyError) {
+        const temp = document.createElement("textarea");
+        temp.value = inviteText;
+        document.body.appendChild(temp);
+        temp.select();
+        const copied = document.execCommand("copy");
+        temp.remove();
+        copyButton.textContent = copied ? "✓ Copied!" : "Copy नहीं हुआ";
+      }
+    };
+
+    const whatsappLink = document.createElement("a");
+    whatsappLink.className = "whatsapp-share-btn";
+    whatsappLink.textContent = "WhatsApp पर भेजें";
+    whatsappLink.href = "https://wa.me/?text=" + encodeURIComponent(inviteText);
+    whatsappLink.target = "_blank";
+    whatsappLink.rel = "noopener";
+
+    shareRow.append(copyButton, whatsappLink);
+    codeBox.appendChild(shareRow);
+
     const ids = data.question_ids;
     const start = document.createElement("button");
     start.className = "primary-btn full-btn";
     start.textContent = "Start My Challenge";
     start.onclick = () => startFriendChallenge(data.code, ids).catch(e => setFriendChallengeStatus(e.message,true));
-    codeBox.appendChild(document.createElement("br"));
     codeBox.appendChild(start);
     setFriendChallengeStatus("Code तैयार है! दोस्त के join करने के बाद test शुरू करें।");
   } catch (error) {
