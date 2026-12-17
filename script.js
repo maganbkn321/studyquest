@@ -996,6 +996,14 @@ async function submitTest(autoSubmit = false) {
 
   displayResult(App.lastResult);
   showScreen("resultScreen");
+  if (wasFriendChallenge) {
+    const status = document.getElementById("resultSaveStatus");
+    if (status) status.textContent = "Friends Challenge result saved!";
+    App.testMode = "practice";
+    loadFriendChallengeResults(App.friendChallengeCode).catch(error => {
+      if (status) status.textContent = "Score saved; scoreboard load error: " + error.message;
+    });
+  }
 }
 
 async function saveTestAttempt(result) {
