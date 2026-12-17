@@ -967,9 +967,22 @@ async function submitTest(autoSubmit = false) {
     earnedXP
   };
 
-  if (App.testMode === "friend") {\n    try {\n      const { data: submitted, error } = await supabaseClient.rpc("submit_friend_challenge", {p_code:App.friendChallengeCode, p_answers:Object.fromEntries(Object.entries(App.answers).map(([index,value]) => [String(Number(index)+1), value]))});\n      if (error) throw error;\n      App.lastResult = {...App.lastResult, ...submitted, accuracy:Number(((submitted.correct/submitted.total)*100).toFixed(1)), earnedXP:0};\n    } catch (error) {\n      App.isSubmitting = false;\n      alert("Challenge result save नहीं हुआ: " + error.message);\n      return;\n    }\n  } else {\n    await saveTestAttempt(App.lastResult);\n  }
+  if (App.testMode === "friend") {
+    try {
+      const { data: submitted, error } = await supabaseClient.rpc("submit_friend_challenge", {p_code:App.friendChallengeCode, p_answers:Object.fromEntries(Object.entries(App.answers).map(([index,value]) => [String(Number(index)+1), value]))});
+      if (error) throw error;
+      App.lastResult = {...App.lastResult, ...submitted, accuracy:Number(((submitted.correct/submitted.total)*100).toFixed(1)), earnedXP:0};
+    } catch (error) {
+      App.isSubmitting = false;
+      alert("Challenge result save नहीं हुआ: " + error.message);
+      return;
+    }
+  } else {
+    await saveTestAttempt(App.lastResult);
+  }
 
-  const wasFriendChallenge = App.testMode === "friend";\n  if (App.testMode === "daily") {
+  const wasFriendChallenge = App.testMode === "friend";
+  if (App.testMode === "daily") {
     localStorage.setItem("studyquest_daily_challenge_date", getToday());
     App.testMode = "practice";
   }
@@ -1039,7 +1052,10 @@ function updateStreak(earnedXP) {
 
 /* ---------- RESULT DISPLAY ---------- */
 
-function displayResult(result) {\n  const resultStatus = document.getElementById("resultSaveStatus");\n  if (resultStatus && App.friendChallengeCode && App.testMode === "friend") resultStatus.textContent = "Friends Challenge result saved!";\n  else if (resultStatus) resultStatus.textContent = "";
+function displayResult(result) {
+  const resultStatus = document.getElementById("resultSaveStatus");
+  if (resultStatus && App.friendChallengeCode && App.testMode === "friend") resultStatus.textContent = "Friends Challenge result saved!";
+  else if (resultStatus) resultStatus.textContent = "";
   setText("finalScore", result.score);
   setText("correctCount", result.correct);
   setText("wrongCount", result.wrong);
@@ -1052,7 +1068,8 @@ function displayResult(result) {\n  const resultStatus = document.getElementById
 
 /* ---------- RESTART TEST ---------- */
 
-function restartTest() {\n  if (App.friendChallengeCode) { App.friendChallengeCode = null; }
+function restartTest() {
+  if (App.friendChallengeCode) { App.friendChallengeCode = null; }
   if (App.testMode === "daily") {
     goHome();
     return;
