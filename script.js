@@ -1176,6 +1176,10 @@ function displayResult(result) {
 
 function restartTest() {
   if (App.friendChallengeCode) { App.friendChallengeCode = null; }
+  if (App.testMode === "mock") {
+    startFullMockTest();
+    return;
+  }
   if (App.testMode === "daily") {
     goHome();
     return;
