@@ -22,6 +22,7 @@ const App = {
   timeLeft: 0,
   duration: 0,
   negativeMarking: 0,
+  marksPerQuestion: 1,
   lastResult: null,
   isSubmitting: false,
   testMode: "practice",
@@ -506,6 +507,7 @@ async function startFriendChallenge(code, ids) {
   App.answers = {};
   App.markedForReview = [];
   App.negativeMarking = 0;
+  App.marksPerQuestion = 1;
   App.duration = Math.max(5, questions.length) * 60;
   App.timeLeft = App.duration;
   App.lastResult = null;
@@ -640,6 +642,7 @@ function beginTest() {
   const minutes = Number(durationElement.value);
 
   App.negativeMarking = Number(negativeElement.value);
+  App.marksPerQuestion = 1;
 
   if (
     !Number.isFinite(requestedCount) ||
@@ -665,6 +668,59 @@ function beginTest() {
   startTimer();
   renderQuestion();
   showScreen("quizScreen");
+}
+
+
+/* ---------- FULL MOCK TEST ---------- */
+
+async function startFullMockTest() {
+  const button = document.getElementById("fullMockTestButton");
+  if (button) button.disabled = true;
+  try {
+    const loaded = await loadPublishedQuestions();
+    if (!loaded) throw new Error("Questions load नहीं हुए। Internet जाँचें और फिर कोशिश करें।");
+
+    const all = getAllQuestions();
+    const subjects = [
+      "hindi", "english", "reasoning", "mathematics",
+      "general_knowledge", "rajasthan_gk", "science", "computer"
+    ];
+
+    // पहले हर विषय से 6 प्रश्न, फिर बाकी 2 स्थान उपलब्ध प्रश्नों से।
+    const selected = [];
+    subjects.forEach(subject => {
+      const pool = shuffleArray(all.filter(q => q.subject === subject));
+      selected.push(...pool.slice(0, 6));
+    });
+
+    const selectedIds = new Set(selected.map(q => String(q.id)));
+    const remaining = shuffleArray(all.filter(q => !selectedIds.has(String(q.id))));
+    selected.push(...remaining.slice(0, Math.max(0, 50 - selected.length)));
+
+    if (selected.length < 50) {
+      throw new Error("50 प्रश्न उपलब्ध नहीं हैं। पहले Question Bank बढ़ाएँ।");
+    }
+
+    App.testMode = "mock";
+    App.questions = shuffleArray(selected).slice(0, 50);
+    App.currentIndex = 0;
+    App.answers = {};
+    App.markedForReview = [];
+    App.marksPerQuestion = 2;
+    App.negativeMarking = 2 / 3;
+    App.duration = 60 * 60;
+    App.timeLeft = App.duration;
+    App.lastResult = null;
+    App.isSubmitting = false;
+
+    startTimer();
+    renderQuestion();
+    showScreen("quizScreen");
+  } catch (error) {
+    alert(error.message || "Mock Test शुरू नहीं हो पाया।");
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
 /* ---------- DAILY CHALLENGE ---------- */
@@ -695,6 +751,7 @@ async function startDailyChallenge() {
   App.answers = {};
   App.markedForReview = [];
   App.negativeMarking = 0;
+  App.marksPerQuestion = 1;
   App.duration = 10 * 60;
   App.timeLeft = App.duration;
   App.lastResult = null;
@@ -994,7 +1051,7 @@ async function submitTest(autoSubmit = false) {
   });
 
   const total = App.questions.length;
-  const score = correct - (wrong * App.negativeMarking);
+  const score = (correct * App.marksPerQuestion) - (wrong * App.negativeMarking);
   const accuracy = total > 0 ? (correct / total) * 100 : 0;
   const earnedXP = correct * 10;
 
