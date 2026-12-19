@@ -1100,6 +1100,7 @@ async function submitTest(autoSubmit = false) {
       return;
     }
   } else {
+    await saveSubjectAnalytics(App.lastResult);
     await saveTestAttempt(App.lastResult);
   }
 
@@ -1293,7 +1294,110 @@ function restartTest() {
 async function showProfile() {
   updateDashboard();
   showScreen("profileScreen");
-  await loadTestHistory();
+  await Promise.all([loadTestHistory(), loadPerformanceDashboard()]);
+}
+
+async function getAnalyticsStorageKey() {
+  const { data, error } = await supabaseClient.auth.getUser();
+  if (error) throw error;
+  if (!data?.user?.id) throw new Error("Login session not found.");
+  return "studyquest_subject_analytics_" + data.user.id;
+}
+
+async function saveSubjectAnalytics(result) {
+  try {
+    const key = await getAnalyticsStorageKey();
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    Object.entries(result.subjectBreakdown || {}).forEach(([subject, item]) => {
+      if (!saved[subject]) saved[subject] = {name:item.name, tests:0, total:0, correct:0};
+      saved[subject].tests += 1;
+      saved[subject].total += Number(item.total || 0);
+      saved[subject].correct += Number(item.correct || 0);
+      saved[subject].name = item.name || saved[subject].name;
+    });
+    localStorage.setItem(key, JSON.stringify(saved));
+  } catch (error) {
+    console.warn("Subject analytics could not be saved:", error);
+  }
+}
+
+async function loadPerformanceDashboard() {
+  const totalEl = document.getElementById("analyticsTotalTests");
+  const correctEl = document.getElementById("analyticsCorrect");
+  const accuracyEl = document.getElementById("analyticsAccuracy");
+  const trendEl = document.getElementById("analyticsTrend");
+  const subjectEl = document.getElementById("analyticsSubjectList");
+  if (!totalEl || !subjectEl) return;
+
+  totalEl.textContent = correctEl.textContent = accuracyEl.textContent = trendEl.textContent = "…";
+  subjectEl.innerHTML = '<p class="muted">Analytics लोड हो रहा है...</p>';
+
+  try {
+    const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+    if (authError) throw authError;
+    const user = authData?.user;
+    if (!user?.id) throw new Error("Login session not found.");
+
+    const { data: attempts, error } = await supabaseClient.from("test_attempts")
+      .select("total_questions,correct_answers,wrong_answers,score,completed_at")
+      .eq("user_id", user.id)
+      .order("completed_at", {ascending:false})
+      .limit(100);
+    if (error) throw error;
+
+    const rows = attempts || [];
+    const totalQuestions = rows.reduce((sum,row) => sum + Number(row.total_questions || 0), 0);
+    const totalCorrect = rows.reduce((sum,row) => sum + Number(row.correct_answers || 0), 0);
+    const accuracy = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
+    totalEl.textContent = rows.length;
+    correctEl.textContent = totalCorrect;
+    accuracyEl.textContent = rows.length ? accuracy + "%" : "—";
+
+    if (rows.length >= 2) {
+      const recent = rows.slice(0,5);
+      const previous = rows.slice(5,10);
+      const rate = group => {
+        const q = group.reduce((sum,row) => sum + Number(row.total_questions || 0),0);
+        const c = group.reduce((sum,row) => sum + Number(row.correct_answers || 0),0);
+        return q ? c/q*100 : 0;
+      };
+      if (previous.length) {
+        const difference = Math.round((rate(recent)-rate(previous))*10)/10;
+        trendEl.textContent = (difference > 0 ? "+" : "") + difference + "%";
+        trendEl.className = difference > 0 ? "trend-positive" : difference < 0 ? "trend-negative" : "";
+      } else {
+        trendEl.textContent = "और टेस्ट दें";
+      }
+    } else {
+      trendEl.textContent = "और टेस्ट दें";
+    }
+
+    const key = "studyquest_subject_analytics_" + user.id;
+    const subjectStats = JSON.parse(localStorage.getItem(key) || "{}");
+    const subjects = Object.values(subjectStats).filter(item => Number(item.total) > 0)
+      .map(item => ({...item, accuracy:Math.round(item.correct/item.total*100)}))
+      .sort((a,b) => a.accuracy-b.accuracy);
+
+    if (!subjects.length) {
+      subjectEl.innerHTML = '<p class="muted">अगले टेस्ट से यहाँ Subject-wise Accuracy दिखेगी।</p>';
+    } else {
+      subjectEl.innerHTML = subjects.map(item =>
+        '<div class="analytics-subject"><div class="analytics-subject-top"><strong>' +
+        escapeHTML(item.name) + '</strong><span>' + item.accuracy + '%</span></div>' +
+        '<div class="analytics-track"><span style="width:' + item.accuracy + '%"></span></div>' +
+        '<small>' + item.correct + '/' + item.total + ' सही · ' + item.tests + ' टेस्ट</small></div>'
+      ).join("");
+      const weakest = subjects[0];
+      const strongest = subjects[subjects.length-1];
+      subjectEl.insertAdjacentHTML("beforeend",
+        '<p class="analytics-insight">कमज़ोर विषय: <strong>' + escapeHTML(weakest.name) +
+        '</strong> · सबसे अच्छा: <strong>' + escapeHTML(strongest.name) + '</strong></p>');
+    }
+  } catch (error) {
+    console.error("Performance dashboard error:", error);
+    totalEl.textContent = correctEl.textContent = accuracyEl.textContent = trendEl.textContent = "—";
+    subjectEl.innerHTML = '<p class="muted">Analytics नहीं खुल पाया: ' + escapeHTML(error.message || "Refresh करें") + '</p>';
+  }
 }
 
 async function loadTestHistory() {
