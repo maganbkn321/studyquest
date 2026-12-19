@@ -1151,3 +1151,22 @@ body[data-role="admin"] .admin-nav-item { display: flex; }
 .friend-share-actions button,.whatsapp-share-btn { flex:1; min-width:130px; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px 10px; border:0; border-radius:10px; font:inherit; font-size:13px; font-weight:700; text-decoration:none; cursor:pointer; }
 .friend-share-actions .secondary-btn { background:var(--bg-light); color:var(--text); border:1px solid var(--border); }
 .whatsapp-share-btn { background:#168b50; color:white; }
+
+
+/* ---------- ENHANCED RESULT ANALYTICS ---------- */
+.result-extra { margin-top:18px; padding-top:16px; border-top:1px solid var(--border); }
+.result-extra h3,.subject-result-card h3 { font-size:15px; margin-bottom:12px; }
+.result-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.result-detail-grid div { padding:12px; border-radius:11px; background:var(--bg-light); display:flex; flex-direction:column; gap:5px; }
+.result-detail-grid span { color:var(--muted); font-size:10px; }
+.result-detail-grid b { font-size:16px; color:var(--primary-light); overflow-wrap:anywhere; }
+.result-mode-label { margin-top:12px; color:var(--muted); font-size:11px; }
+.result-mode-label strong { color:var(--text); }
+.subject-result-card { margin:0 0 18px; padding:18px; border-radius:18px; background:var(--card); border:1px solid var(--border); }
+.subject-result-row { padding:12px 0; border-bottom:1px solid var(--border); }
+.subject-result-row:last-child { border-bottom:0; padding-bottom:0; }
+.subject-result-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; }
+.subject-result-top span { color:var(--primary-light); font-weight:700; text-align:right; }
+.subject-result-track { height:7px; margin:9px 0 6px; background:var(--bg-light); border-radius:10px; overflow:hidden; }
+.subject-result-track span { display:block; height:100%; background:var(--green); border-radius:10px; }
+.subject-result-row small { color:var(--muted); font-size:10px; }
