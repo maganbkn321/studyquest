@@ -1372,6 +1372,52 @@ async function loadPerformanceDashboard() {
       trendEl.textContent = "और टेस्ट दें";
     }
 
+    // Weekly activity: test days in the last seven local calendar days.
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const dayKeys = [];
+    const dayCounts = {};
+    for (let offset = 6; offset >= 0; offset--) {
+      const day = new Date(today);
+      day.setDate(today.getDate() - offset);
+      const key = day.getFullYear() + "-" + String(day.getMonth()+1).padStart(2,"0") + "-" + String(day.getDate()).padStart(2,"0");
+      dayKeys.push({key, label:day.toLocaleDateString("en-IN",{weekday:"short"})});
+      dayCounts[key] = 0;
+    }
+    const activeDays = new Set();
+    rows.forEach(row => {
+      if (!row.completed_at) return;
+      const date = new Date(row.completed_at);
+      const key = date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
+      activeDays.add(key);
+      if (Object.prototype.hasOwnProperty.call(dayCounts,key)) dayCounts[key]++;
+    });
+    let streak = 0;
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate()-1);
+    const keyForDate = date => date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
+    let cursor = activeDays.has(keyForDate(today)) ? new Date(today) : yesterday;
+    while (activeDays.has(keyForDate(cursor))) {
+      streak++;
+      cursor.setDate(cursor.getDate()-1);
+    }
+    const weeklyTests = dayKeys.reduce((sum,day) => sum + dayCounts[day.key],0);
+    const streakEl = document.getElementById("weeklyStudyStreak");
+    const activeEl = document.getElementById("weeklyActiveDays");
+    const countEl = document.getElementById("weeklyTestCount");
+    const chartEl = document.getElementById("weeklyActivityChart");
+    if (streakEl) streakEl.textContent = streak + (streak === 1 ? " Day" : " Days");
+    if (activeEl) activeEl.textContent = activeDays.size + "/7 Days";
+    if (countEl) countEl.textContent = weeklyTests + (weeklyTests === 1 ? " Test" : " Tests");
+    if (chartEl) {
+      const maxCount = Math.max(1,...dayKeys.map(day => dayCounts[day.key]));
+      chartEl.innerHTML = dayKeys.map(day =>
+        '<div class="weekly-bar-item"><div class="weekly-bar-track"><span style="height:' +
+        Math.max(dayCounts[day.key] ? 8 : 0, dayCounts[day.key]/maxCount*100) +
+        '%"></span></div><b>' + dayCounts[day.key] + '</b><small>' + day.label + '</small></div>'
+      ).join("");
+    }
+
     const key = "studyquest_subject_analytics_" + user.id;
     const subjectStats = JSON.parse(localStorage.getItem(key) || "{}");
     const subjects = Object.values(subjectStats).filter(item => Number(item.total) > 0)
