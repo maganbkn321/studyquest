@@ -1191,3 +1191,26 @@ body[data-role="admin"] .admin-nav-item { display: flex; }
 .review-option-wrong { border:1px solid var(--red); background:rgba(255,107,129,.1); }
 .answer-review-explanation { margin-top:11px; padding:11px; border-radius:9px; background:rgba(128,101,255,.1); color:var(--text); font-size:11px; line-height:1.65; }
 .answer-review-explanation strong { color:var(--primary-light); }
+
+
+/* ---------- PERFORMANCE DASHBOARD ---------- */
+.performance-card { margin:18px 0 24px; padding:18px; border-radius:18px; background:var(--card); border:1px solid var(--border); }
+.performance-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:15px; }
+.performance-heading h3 { font-size:16px; }
+.performance-heading p { font-size:11px; margin-top:4px; }
+.performance-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+.performance-stats div { display:flex; flex-direction:column; gap:6px; padding:13px; border-radius:12px; background:var(--bg-light); }
+.performance-stats span { color:var(--muted); font-size:10px; }
+.performance-stats b { color:var(--primary-light); font-size:20px; overflow-wrap:anywhere; }
+.performance-card h4 { font-size:14px; margin-bottom:12px; }
+.analytics-subject { padding:11px 0; border-bottom:1px solid var(--border); }
+.analytics-subject-top { display:flex; justify-content:space-between; gap:8px; font-size:12px; }
+.analytics-subject-top span { color:var(--primary-light); font-weight:800; }
+.analytics-track { height:7px; margin:8px 0 5px; background:var(--bg-light); border-radius:10px; overflow:hidden; }
+.analytics-track span { display:block; height:100%; background:var(--green); border-radius:10px; }
+.analytics-subject small,.analytics-note { color:var(--muted); font-size:10px; }
+.analytics-note { margin-top:12px; line-height:1.5; }
+.analytics-insight { margin-top:12px; color:var(--muted); font-size:11px; line-height:1.6; }
+.analytics-insight strong { color:var(--text); }
+.trend-positive { color:var(--green) !important; }
+.trend-negative { color:var(--red) !important; }
