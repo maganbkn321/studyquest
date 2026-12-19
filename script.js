@@ -1218,7 +1218,54 @@ function displayResult(result) {
     }).join("") : '<p class="muted">विषयवार जानकारी उपलब्ध नहीं है।</p>';
   }
 
+  renderAnswerReview();
   updateDashboard();
+}
+
+/* ---------- ANSWER REVIEW ---------- */
+
+function renderAnswerReview() {
+  const container = document.getElementById("answerReviewList");
+  if (!container) return;
+
+  if (!App.questions.length) {
+    container.innerHTML = '<p class="muted">इस टेस्ट के उत्तर उपलब्ध नहीं हैं।</p>';
+    return;
+  }
+
+  container.innerHTML = App.questions.map((question, index) => {
+    const selected = App.answers[index];
+    const correct = Number(question.answer);
+    const wasSkipped = selected === undefined;
+    const isCorrect = !wasSkipped && selected === correct;
+    const status = wasSkipped ? "छोड़ा गया" : isCorrect ? "सही उत्तर" : "गलत उत्तर";
+    const statusClass = wasSkipped ? "review-skipped" : isCorrect ? "review-correct" : "review-wrong";
+    const options = (question.options || []).map((option, optionIndex) => {
+      let optionClass = "";
+      if (optionIndex === correct) optionClass = "review-option-correct";
+      else if (optionIndex === selected && !isCorrect) optionClass = "review-option-wrong";
+      return '<div class="answer-review-option ' + optionClass + '">' +
+        String.fromCharCode(65 + optionIndex) + '. ' + escapeHTML(option) +
+        (optionIndex === correct ? ' <strong>✓ सही</strong>' : optionIndex === selected ? ' <strong>आपका उत्तर</strong>' : '') +
+        '</div>';
+    }).join("");
+
+    return '<article class="answer-review-item">' +
+      '<div class="answer-review-heading"><strong>प्रश्न ' + (index + 1) + '</strong><span class="' + statusClass + '">' + status + '</span></div>' +
+      '<p class="answer-review-question">' + escapeHTML(question.question) + '</p>' +
+      '<div class="answer-review-options">' + options + '</div>' +
+      '<p class="answer-review-explanation"><strong>व्याख्या:</strong> ' + escapeHTML(question.explanation || "इस प्रश्न की व्याख्या उपलब्ध नहीं है।") + '</p>' +
+      '</article>';
+  }).join("");
+}
+
+function toggleAnswerReview() {
+  const list = document.getElementById("answerReviewList");
+  const button = document.getElementById("answerReviewToggle");
+  if (!list || !button) return;
+  const willShow = list.classList.contains("hidden");
+  list.classList.toggle("hidden", !willShow);
+  button.textContent = willShow ? "🙈 उत्तर छिपाएँ" : "📖 सभी उत्तर और Explanation देखें";
 }
 
 /* ---------- RESTART TEST ---------- */
