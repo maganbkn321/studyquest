@@ -1051,18 +1051,42 @@ async function submitTest(autoSubmit = false) {
   });
 
   const total = App.questions.length;
-  const score = (correct * App.marksPerQuestion) - (wrong * App.negativeMarking);
+  const positiveMarks = correct * App.marksPerQuestion;
+  const negativeMarks = wrong * App.negativeMarking;
+  const score = positiveMarks - negativeMarks;
   const accuracy = total > 0 ? (correct / total) * 100 : 0;
   const earnedXP = correct * 10;
+  const timeTakenSeconds = Math.max(0, App.duration - App.timeLeft);
+  const subjectNames = {
+    hindi: "Hindi", english: "English", reasoning: "Reasoning",
+    mathematics: "Mathematics", general_knowledge: "General Knowledge",
+    rajasthan_gk: "Rajasthan GK", science: "Science", computer: "Computer"
+  };
+  const subjectBreakdown = {};
+  App.questions.forEach((question, index) => {
+    const key = question.subject || "other";
+    if (!subjectBreakdown[key]) {
+      subjectBreakdown[key] = { name: subjectNames[key] || key, total: 0, correct: 0, wrong: 0, skipped: 0 };
+    }
+    subjectBreakdown[key].total++;
+    if (App.answers[index] === undefined) subjectBreakdown[key].skipped++;
+    else if (App.answers[index] === question.answer) subjectBreakdown[key].correct++;
+    else subjectBreakdown[key].wrong++;
+  });
 
   App.lastResult = {
-    correct,
-    wrong,
-    skipped,
-    total,
+    correct, wrong, skipped, total,
     score: Number(score.toFixed(2)),
     accuracy: Number(accuracy.toFixed(1)),
-    earnedXP
+    earnedXP,
+    positiveMarks: Number(positiveMarks.toFixed(2)),
+    negativeMarks: Number(negativeMarks.toFixed(2)),
+    marksPerQuestion: App.marksPerQuestion,
+    negativeMarking: App.negativeMarking,
+    maxMarks: total * App.marksPerQuestion,
+    timeTakenSeconds,
+    subjectBreakdown,
+    testMode: App.testMode
   };
 
   if (App.testMode === "friend") {
@@ -1158,6 +1182,13 @@ function updateStreak(earnedXP) {
 
 /* ---------- RESULT DISPLAY ---------- */
 
+function formatResultTime(seconds) {
+  const safe = Math.max(0, Number(seconds) || 0);
+  const minutes = Math.floor(safe / 60);
+  const remaining = safe % 60;
+  return minutes + " min " + remaining + " sec";
+}
+
 function displayResult(result) {
   const resultStatus = document.getElementById("resultSaveStatus");
   if (resultStatus && App.friendChallengeCode && App.testMode === "friend") resultStatus.textContent = "Friends Challenge result saved!";
@@ -1168,6 +1199,24 @@ function displayResult(result) {
   setText("skippedCount", result.skipped);
   setText("accuracyValue", result.accuracy + "%");
   setText("earnedXP", result.earnedXP + " XP");
+  setText("positiveMarksValue", "+" + Number(result.positiveMarks ?? result.correct).toFixed(2));
+  setText("negativeMarksValue", "-" + Number(result.negativeMarks ?? 0).toFixed(2));
+  setText("maximumMarksValue", Number(result.maxMarks ?? result.total).toFixed(2));
+  setText("timeTakenValue", formatResultTime(result.timeTakenSeconds));
+  setText("testModeLabel", result.testMode === "mock" ? "Full Mock Test" : result.testMode === "daily" ? "Daily Challenge" : result.testMode === "friend" ? "Friends Challenge" : "Practice Test");
+
+  const breakdown = document.getElementById("subjectBreakdownList");
+  if (breakdown) {
+    const entries = Object.values(result.subjectBreakdown || {});
+    breakdown.innerHTML = entries.length ? entries.map(item => {
+      const percent = item.total ? Math.round(item.correct / item.total * 100) : 0;
+      return '<div class="subject-result-row"><div class="subject-result-top"><strong>' +
+        escapeHTML(item.name) + '</strong><span>' + item.correct + '/' + item.total +
+        ' सही (' + percent + '%)</span></div><div class="subject-result-track"><span style="width:' +
+        percent + '%"></span></div><small>गलत: ' + item.wrong + ' · छोड़े: ' + item.skipped +
+        '</small></div>';
+    }).join("") : '<p class="muted">विषयवार जानकारी उपलब्ध नहीं है।</p>';
+  }
 
   updateDashboard();
 }
