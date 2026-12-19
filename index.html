@@ -11,7 +11,7 @@
 
   <title>StudyQuest | Learn & Compete</title>
 
-  <link rel="stylesheet" href="style.css?v=mock1">
+  <link rel="stylesheet" href="style.css?v=result2">
 </head>
 
 <body>
@@ -430,6 +430,22 @@
         ⭐ You earned <b id="earnedXP">0 XP</b>
       </div>
 
+      <div class="result-extra">
+        <h3>📌 Marks Breakdown</h3>
+        <div class="result-detail-grid">
+          <div><span>Positive Marks</span><b id="positiveMarksValue">+0</b></div>
+          <div><span>Negative Marks</span><b id="negativeMarksValue">-0</b></div>
+          <div><span>Maximum Marks</span><b id="maximumMarksValue">0</b></div>
+          <div><span>Time Taken</span><b id="timeTakenValue">0 min 0 sec</b></div>
+        </div>
+        <p class="result-mode-label">Test: <strong id="testModeLabel">Practice Test</strong></p>
+      </div>
+
+    </div>
+
+    <div class="subject-result-card">
+      <h3>📊 Subject-wise Performance</h3>
+      <div id="subjectBreakdownList"></div>
     </div>
 
     <button class="primary-btn full-btn" onclick="restartTest()">
@@ -599,7 +615,7 @@
 <script src="auth.js"></script>
 <script src="data.js"></script>
 <script src="questions.js"></script>
-<script src="script.js?v=mock1"></script>
+<script src="script.js?v=result2"></script>
 <script src="admin.js"></script>
 
 <!-- StudyQuest GitHub write-access verification -->
