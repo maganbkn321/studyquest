@@ -1407,7 +1407,7 @@ async function loadPerformanceDashboard() {
     const countEl = document.getElementById("weeklyTestCount");
     const chartEl = document.getElementById("weeklyActivityChart");
     if (streakEl) streakEl.textContent = streak + (streak === 1 ? " Day" : " Days");
-    if (activeEl) activeEl.textContent = activeDays.size + "/7 Days";
+    if (activeEl) activeEl.textContent = dayKeys.filter(day => dayCounts[day.key] > 0).length + "/7 Days";
     if (countEl) countEl.textContent = weeklyTests + (weeklyTests === 1 ? " Test" : " Tests");
     if (chartEl) {
       const maxCount = Math.max(1,...dayKeys.map(day => dayCounts[day.key]));
