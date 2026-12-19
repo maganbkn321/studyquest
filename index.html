@@ -11,7 +11,7 @@
 
   <title>StudyQuest | Learn & Compete</title>
 
-  <link rel="stylesheet" href="style.css?v=review1">
+  <link rel="stylesheet" href="style.css?v=performance1">
 </head>
 
 <body>
@@ -497,6 +497,22 @@
       </div>
     </div>
 
+    <div class="performance-card">
+      <div class="performance-heading">
+        <div><h3>📈 Performance Dashboard</h3><p class="muted">आपकी पढ़ाई की प्रगति</p></div>
+        <button class="secondary-btn" type="button" onclick="loadPerformanceDashboard()">↻ Refresh</button>
+      </div>
+      <div class="performance-stats">
+        <div><span>कुल टेस्ट</span><b id="analyticsTotalTests">—</b></div>
+        <div><span>सही सवाल</span><b id="analyticsCorrect">—</b></div>
+        <div><span>औसत Accuracy</span><b id="analyticsAccuracy">—</b></div>
+        <div><span>हाल का बदलाव</span><b id="analyticsTrend">—</b></div>
+      </div>
+      <h4>📚 Subject-wise Accuracy</h4>
+      <div id="analyticsSubjectList"><p class="muted">लोड हो रहा है...</p></div>
+      <p class="analytics-note">Subject-wise tracking इस सुविधा के शुरू होने के बाद के टेस्ट से बनेगी।</p>
+    </div>
+
     <div class="section-heading">
       <h3>📚 My Test History</h3>
       <button class="secondary-btn" type="button" onclick="loadTestHistory()">↻ Refresh</button>
@@ -622,7 +638,7 @@
 <script src="auth.js"></script>
 <script src="data.js"></script>
 <script src="questions.js"></script>
-<script src="script.js?v=review1"></script>
+<script src="script.js?v=performance1"></script>
 <script src="admin.js"></script>
 
 <!-- StudyQuest GitHub write-access verification -->
